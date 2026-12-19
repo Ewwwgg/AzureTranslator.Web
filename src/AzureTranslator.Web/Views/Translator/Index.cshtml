@@ -1,0 +1,75 @@
+@model TranslatorPage
+@{
+    var settings = (TranslatorSettings)ViewData["Settings"]!;
+    var detected = Model.Result?.DetectedLanguage;
+    var detectedName = detected is not null && settings.Languages.TryGetValue(detected, out var title) ? title : detected;
+}
+<section class="intro">
+  <div>
+    <p class="overline">ІНСТРУМЕНТИ ДЛЯ МОВИ</p>
+    <h1>Перекладач<span>.</span></h1>
+    <p class="lead">Перекладайте текст, визначайте мову та керуйте фільтрацією лексики.</p>
+  </div>
+  <div class="mode" id="provider-mode">
+    <span aria-hidden="true"></span>
+    @(settings.Azure ? "Azure AI Translator" : "Локальна відкрита модель")
+  </div>
+</section>
+
+<form asp-controller="Translator" asp-action="Index" method="post" class="desk" id="translate-form">
+  <div asp-validation-summary="All" class="error" role="alert"></div>
+  <div class="panels">
+    <section class="panel">
+      <div class="panel-head">
+        <label asp-for="Source">Вихідна мова</label>
+        <select asp-for="Source">
+          <option value="">Визначити автоматично</option>
+          @foreach (var l in settings.Languages) { <option value="@l.Key">@l.Value</option> }
+        </select>
+      </div>
+      <label class="sr-only" asp-for="Text">Текст для перекладу</label>
+      <textarea asp-for="Text" maxlength="@settings.Limit" placeholder="Напишіть або вставте текст…" spellcheck="false" required></textarea>
+      <div class="panel-foot"><span>Вхідний текст</span><span id="length" aria-live="off">@(Model.Text?.Length ?? 0) / @settings.Limit</span></div>
+    </section>
+    <section class="panel output" aria-labelledby="output-title">
+      <div class="panel-head">
+        <label asp-for="Target" id="output-title">Мова перекладу</label>
+        <select asp-for="Target">
+          @foreach (var l in settings.Languages) { <option value="@l.Key">@l.Value</option> }
+        </select>
+      </div>
+      <div class="result" aria-live="polite">
+        @if (Model.Result is not null)
+        { <p id="translation-output">@Model.Result.Text</p> }
+        else
+        { <p class="placeholder">Тут з’явиться переклад.</p> }
+      </div>
+      <div class="panel-foot">
+        @if (!string.IsNullOrWhiteSpace(detectedName))
+        {
+          <span class="detected" id="detected-language">Розпізнано: @detectedName
+            @if (Model.Result?.Score is double confidence) { <span>(@confidence.ToString("P0"))</span> }
+          </span>
+        }
+        else { <span>Результат перекладу</span> }
+        @if (Model.Result is not null && !string.IsNullOrWhiteSpace(Model.Result.Text))
+        { <button type="button" id="copy-output" class="copy">Копіювати</button> }
+      </div>
+    </section>
+  </div>
+  <div class="controls">
+    <fieldset>
+      <legend>Ненормативна лексика</legend>
+      <div class="switches">
+        <label><input asp-for="Profanity" type="radio" value="None" id="prof-none"> <span>Без фільтра</span></label>
+        <label><input asp-for="Profanity" type="radio" value="Mask" id="prof-mask"> <span>Маскувати</span></label>
+        <label><input asp-for="Profanity" type="radio" value="Delete" id="prof-delete"> <span>Видаляти</span></label>
+      </div>
+    </fieldset>
+    <button class="translate" type="submit">Перекласти <span aria-hidden="true">→</span></button>
+  </div>
+</form>
+<p class="note">
+  @if (settings.Azure) { <span>У цьому режимі текст надсилається до Azure AI Translator.</span> }
+  else { <span>Локальний переклад: українська ↔ англійська. Текст не надсилається в Azure. Фільтр працює за навчальним словником.</span> }
+</p>

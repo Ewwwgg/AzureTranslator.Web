@@ -1,0 +1,16 @@
+{
+  "en-uk": {
+    "url": "https://argos-net.com/v1/translate-en_uk-1_4.argosmodel",
+    "sha256": "037ebc690c0f7287bff01b09006f76707d7089134205a91ef3d823a3c73811e3",
+    "directory": "en_uk",
+    "tokenizer": "sentencepiece.model",
+    "files": ["README.md", "metadata.json", "sentencepiece.model", "model/model.bin", "model/shared_vocabulary.txt"]
+  },
+  "uk-en": {
+    "url": "https://argos-net.com/v1/translate-uk_en-1_9.argosmodel",
+    "sha256": "374fd797fd403875c241d018398c77f239b092c6ba5ed7488320838fa1532850",
+    "directory": "translate-uk_en-1_9",
+    "tokenizer": "bpe.model",
+    "files": ["README.md", "metadata.json", "bpe.model", "model/model.bin", "model/config.json", "model/shared_vocabulary.json"]
+  }
+}

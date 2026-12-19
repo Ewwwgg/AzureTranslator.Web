@@ -1,0 +1,16 @@
+**/bin/
+**/obj/
+__pycache__/
+*.pyc
+.venv/
+.cache/
+models-cache/
+local/models/
+.env
+.env.*
+!.env.example
+**/appsettings.Local.json
+**/appsettings.Development.json
+TestResults/
+.vs/
+*.user
